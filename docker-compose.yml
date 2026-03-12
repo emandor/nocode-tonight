@@ -1,0 +1,36 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      BACKEND_ADDR: :8080
+      BACKEND_DB_PATH: /app/data/sam.db
+      BACKEND_UPLOAD_DIR: /app/data/uploads
+      BACKEND_ALLOWED_ORIGINS: http://localhost:8081
+      BACKEND_JWT_SECRET: change-me-in-production
+      BACKEND_JWT_ISSUER: sinergi-air-backend
+      BACKEND_JWT_TTL_MINUTES: "120"
+      BACKEND_ADMIN_USERNAME: admin
+      BACKEND_ADMIN_PASSWORD: dev-admin-password
+    ports:
+      - "8080:8080"
+    volumes:
+      - backend_data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PUBLIC_API_BASE: http://localhost:8080
+        PUBLIC_SITE_URL: http://localhost:8081
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+    restart: unless-stopped
+
+volumes:
+  backend_data:

@@ -1,0 +1,16 @@
+---
+const phone = "+6281234567890";
+const text = encodeURIComponent("Halo Sinergi Air Mandiri, saya ingin konsultasi gratis.");
+const href = `https://wa.me/${phone}?text=${text}`;
+---
+
+<a
+  href={href}
+  class="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full border border-white/25 bg-secondary px-4 py-3 text-sm font-semibold text-white shadow-[0_14px_32px_rgba(40,167,69,0.38)] transition hover:-translate-y-0.5 hover:bg-secondary-dark"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Hubungi via WhatsApp"
+>
+  <span aria-hidden="true" class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-xs font-bold">WA</span>
+  <span>Konsultasi</span>
+</a>

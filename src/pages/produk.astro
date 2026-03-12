@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const products = [
+  {
+    slug: "ro-industrial-skid",
+    name: "Industrial RO Skid",
+    category: "Reverse Osmosis",
+    specs: ["Kapasitas 1-20 m3/jam", "Membrane high-recovery", "PLC monitoring"],
+  },
+  {
+    slug: "uv-sterilizer-inline",
+    name: "UV Sterilizer Inline",
+    category: "Disinfection",
+    specs: ["SS316 chamber", "Sensor UV intensity", "Flow up to 30 m3/jam"],
+  },
+  {
+    slug: "multimedia-filter-vessel",
+    name: "Multimedia Filter Vessel",
+    category: "Pre-Treatment",
+    specs: ["FRP/Steel vessel", "Backwash automation", "Media quartz + carbon"],
+  },
+  {
+    slug: "softener-duplex",
+    name: "Water Softener Duplex",
+    category: "Hardness Control",
+    specs: ["Twin vessel duty/standby", "Auto regeneration", "Food-grade resin"],
+  },
+  {
+    slug: "depot-filling-station",
+    name: "Depot Filling Station",
+    category: "Depot Air",
+    specs: ["2-4 nozzle filling", "Sanitary design", "Integrated rinse line"],
+  },
+  {
+    slug: "bottling-line-1200bph",
+    name: "Bottling Line 1200 BPH",
+    category: "AMDK",
+    specs: ["Rinse-fill-cap monoblock", "Semi/auto option", "Labeling integration"],
+  },
+];
+---
+
+<BaseLayout title="Produk | Sinergi Air Mandiri" canonical="/produk">
+  <section class="container-shell py-16 md:py-24">
+    <p class="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+      Equipment Catalog
+    </p>
+    <h1 class="mt-4 font-heading text-4xl font-bold text-slate-900 md:text-5xl">Produk</h1>
+    <p class="mt-4 max-w-3xl text-base text-slate-600">
+      Katalog peralatan utama untuk sistem WTP, depot air minum, dan lini produksi AMDK. Setiap produk dapat dikonfigurasi sesuai kebutuhan kapasitas dan kualitas air target.
+    </p>
+
+    <div class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {
+        products.map((product) => (
+          <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{product.category}</p>
+            <h2 class="mt-3 font-heading text-xl font-semibold text-slate-900">{product.name}</h2>
+            <ul class="mt-4 space-y-2 text-sm text-slate-600">
+              {product.specs.map((spec) => <li>• {spec}</li>)}
+            </ul>
+            <div class="mt-6 flex items-center justify-between gap-3">
+              <a href={`/kontak?product=${encodeURIComponent(product.slug)}`} class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-dark">
+                Minta Penawaran
+              </a>
+              <span class="text-xs font-medium uppercase tracking-wide text-slate-400">{product.slug}</span>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

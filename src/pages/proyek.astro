@@ -1,0 +1,98 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const apiBase = import.meta.env.PUBLIC_API_BASE ?? "http://127.0.0.1:8080";
+---
+
+<BaseLayout title="Proyek | Sinergi Air Mandiri">
+  <section class="container-shell py-16 md:py-24" data-api-base={apiBase}>
+    <p class="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+      Portfolio Implementasi
+    </p>
+    <h1 class="mt-4 font-heading text-4xl font-bold text-slate-900 md:text-5xl">Proyek Kami</h1>
+    <p class="mt-4 max-w-3xl text-base text-slate-600">
+      Daftar proyek ditarik dari backend secara dinamis agar tim Anda bisa melihat contoh implementasi terbaru.
+    </p>
+
+    <div id="projects-feedback" class="mt-8 hidden rounded-xl border px-4 py-3 text-sm font-medium" role="status" aria-live="polite"></div>
+
+    <div id="projects-grid" class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">
+        Memuat proyek...
+      </article>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const section = document.querySelector("section[data-api-base]");
+      const feedback = document.getElementById("projects-feedback");
+      const grid = document.getElementById("projects-grid");
+
+      if (!section || !feedback || !grid) {
+        return;
+      }
+
+      const apiBase = (section.dataset.apiBase || "http://127.0.0.1:8080").replace(/\/$/, "");
+
+      const setFeedback = (message, mode) => {
+        feedback.textContent = message;
+        feedback.classList.remove("hidden", "border-red-300", "bg-red-50", "text-red-700", "border-emerald-300", "bg-emerald-50", "text-emerald-700");
+        if (mode === "error") {
+          feedback.classList.add("border-red-300", "bg-red-50", "text-red-700");
+          return;
+        }
+        feedback.classList.add("border-emerald-300", "bg-emerald-50", "text-emerald-700");
+      };
+
+      const renderProjects = (projects) => {
+        if (!Array.isArray(projects) || projects.length === 0) {
+          grid.innerHTML = '<article class="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">Belum ada proyek tersedia.</article>';
+          return;
+        }
+
+        grid.innerHTML = projects
+          .map(
+            (project) => `
+              <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-primary">${project.category ?? "Project"}</p>
+                <h2 class="mt-3 font-heading text-xl font-semibold text-slate-900">${project.name ?? "-"}</h2>
+                <p class="mt-3 text-sm text-slate-600">${project.summary ?? "-"}</p>
+                <dl class="mt-5 space-y-2 text-sm text-slate-600">
+                  <div class="flex items-start justify-between gap-4 border-t border-slate-100 pt-2"><dt class="font-medium text-slate-700">Lokasi</dt><dd class="text-right">${project.location ?? "-"}</dd></div>
+                  <div class="flex items-start justify-between gap-4 border-t border-slate-100 pt-2"><dt class="font-medium text-slate-700">Kapasitas</dt><dd class="text-right">${project.capacity ?? "-"}</dd></div>
+                  <div class="flex items-start justify-between gap-4 border-t border-slate-100 pt-2"><dt class="font-medium text-slate-700">Tahun</dt><dd class="text-right">${project.year ?? "-"}</dd></div>
+                </dl>
+                <a class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-primary-dark" href="/proyek/${encodeURIComponent(project.slug ?? "")}">
+                  Lihat detail
+                  <span aria-hidden="true">→</span>
+                </a>
+              </article>
+            `,
+          )
+          .join("");
+      };
+
+      const loadProjects = async () => {
+        try {
+          const response = await fetch(`${apiBase}/api/projects`);
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            const message = typeof data.message === "string" ? data.message : "Gagal mengambil data proyek.";
+            throw new Error(message);
+          }
+
+          renderProjects(data.projects);
+          setFeedback(`Berhasil memuat ${data.count ?? 0} proyek.`, "success");
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Terjadi kesalahan saat memuat proyek.";
+          setFeedback(message, "error");
+          grid.innerHTML = '<article class="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">Gagal memuat proyek.</article>';
+        }
+      };
+
+      loadProjects();
+    })();
+  </script>
+</BaseLayout>

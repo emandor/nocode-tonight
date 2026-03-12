@@ -1,0 +1,77 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const clientLogos = [
+  "Manufactura Prima",
+  "Nusantara Foods",
+  "Hotel Bayview",
+  "Aqua Retail Group",
+  "Citra Property",
+  "Karya Medika",
+  "Indo Textile",
+  "Pacific Hospitality",
+];
+
+const testimonials = [
+  {
+    quote: "Tim Sinergi Air Mandiri membantu kami menstabilkan kualitas boiler feed water dan menurunkan downtime secara signifikan.",
+    author: "Plant Manager, Manufacturing Sector",
+  },
+  {
+    quote: "Implementasi depot dilakukan rapi, SOP higienitas jelas, dan pendampingan pasca-go-live sangat responsif.",
+    author: "Owner, Retail Water Depot",
+  },
+  {
+    quote: "Optimasi pretreatment memperpanjang umur membrane dan mengurangi biaya maintenance bulanan kami.",
+    author: "Chief Engineer, Hospitality Sector",
+  },
+];
+---
+
+<BaseLayout title="Klien | Sinergi Air Mandiri" canonical="/klien">
+  <section class="container-shell py-16 md:py-24">
+    <p class="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+      Trusted By Industry
+    </p>
+    <h1 class="mt-4 font-heading text-4xl font-bold text-slate-900 md:text-5xl">Klien Kami</h1>
+    <p class="mt-4 max-w-3xl text-base text-slate-600">
+      Kami mendukung sektor manufaktur, hospitality, retail, dan fasilitas komersial dengan desain solusi air yang terukur dan dapat diaudit.
+    </p>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        clientLogos.map((name) => (
+          <div class="flex min-h-24 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-center text-sm font-semibold text-slate-700 shadow-sm">
+            {name}
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-10 grid gap-4 md:grid-cols-3">
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-3xl font-bold text-primary">120+</p>
+        <p class="mt-2 text-sm text-slate-600">Proyek lintas sektor</p>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-3xl font-bold text-primary">18</p>
+        <p class="mt-2 text-sm text-slate-600">Kota cakupan implementasi</p>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-3xl font-bold text-primary">95%</p>
+        <p class="mt-2 text-sm text-slate-600">Retensi klien untuk proyek lanjutan</p>
+      </div>
+    </div>
+
+    <div class="mt-10 grid gap-6 lg:grid-cols-3">
+      {
+        testimonials.map((item) => (
+          <blockquote class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-sm leading-relaxed text-slate-700">“{item.quote}”</p>
+            <footer class="mt-4 text-xs font-semibold uppercase tracking-wide text-primary">{item.author}</footer>
+          </blockquote>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

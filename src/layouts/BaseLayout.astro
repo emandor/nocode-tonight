@@ -1,0 +1,81 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import WhatsAppButton from "../components/WhatsAppButton.astro";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title = "Sinergi Air Mandiri - Solusi Air Bersih Indonesia",
+  description = "Solusi water treatment, depot air, dan AMDK untuk industri, komersial, dan domestik.",
+  canonical,
+  structuredData,
+} = Astro.props;
+
+const siteUrl = (import.meta.env.PUBLIC_SITE_URL ?? "").trim().replace(/\/$/, "");
+const canonicalInput = (canonical ?? Astro.url.pathname ?? "/").toString();
+const canonicalPath = canonicalInput.startsWith("/") ? canonicalInput : `/${canonicalInput}`;
+const canonicalHref = canonicalPath ? (siteUrl ? `${siteUrl}${canonicalPath}` : canonicalPath) : "";
+const organizationUrl = siteUrl || "https://sinergiairmandiri.co.id";
+
+const baseStructuredData: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: "Sinergi Air Mandiri",
+  url: organizationUrl,
+  email: "sinergiairmandiri.id@gmail.com",
+  telephone: "+6285175092171",
+  areaServed: "Indonesia",
+  address: {
+    "@type": "PostalAddress",
+    addressCountry: "ID",
+  },
+};
+
+const structuredDataItems = [
+  baseStructuredData,
+  ...(Array.isArray(structuredData) ? structuredData : structuredData ? [structuredData] : []),
+];
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    {canonicalHref ? <meta property="og:url" content={canonicalHref} /> : null}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {canonicalHref ? <link rel="canonical" href={canonicalHref} /> : null}
+    {canonicalHref ? <link rel="alternate" hrefLang="id-ID" href={canonicalHref} /> : null}
+    {canonicalHref ? <link rel="alternate" hrefLang="x-default" href={canonicalHref} /> : null}
+    {
+      structuredDataItems.map((item) => (
+        <script type="application/ld+json" set:html={JSON.stringify(item)}></script>
+      ))
+    }
+    <title>{title}</title>
+  </head>
+  <body class="bg-slate-50 selection:bg-primary/20 selection:text-slate-900">
+    <div class="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(0,86,179,0.08),transparent_40%),radial-gradient(circle_at_bottom_right,rgba(40,167,69,0.08),transparent_35%)]"></div>
+    <Header />
+    <main class="min-h-[60vh]">
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppButton />
+  </body>
+</html>

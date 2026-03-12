@@ -1,0 +1,42 @@
+# Node / Astro
+node_modules/
+dist/
+.astro/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+bin/
+backend/bin/
+backend/data/
+
+# Runtime / local data
+tmp/
+logs/
+*.log
+uploads/
+public/uploads/
+
+# Docker / compose local artifacts
+.docker/
+docker-data/
+
+# IDE / OS
+.DS_Store
+.idea/
+.vscode/

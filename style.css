@@ -1,0 +1,299 @@
+/* --- Global Styles --- */
+:root {
+  --primary-blue: #0056b3; /* Trust, modern */
+  --primary-blue-dark: #003f88;
+  --secondary-green: #28a745; /* Clean water, safe */
+  --secondary-green-dark: #208d3a;
+  --text-color: #333333;
+  --text-color-light: #f8f9fa;
+  --white: #ffffff;
+
+  --header-font: "Montserrat", sans-serif;
+  --body-font: "Open Sans", sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--body-font);
+  color: var(--text-color);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.text-center {
+  text-align: center;
+}
+
+/* --- Hero Section Styles --- */
+.hero-container {
+  position: relative;
+  height: 100vh; /* Takes up full screen height */
+  overflow: hidden;
+  color: var(--text-color-light);
+}
+
+/* Optional: Placeholder for a Video Background */
+.hero-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* Replace this solid color with a 'background-video' element in HTML for full effect */
+  background-color: var(--primary-blue);
+  opacity: 0.9;
+  z-index: -1;
+}
+
+/* --- Header / Navigation Bar --- */
+.header {
+  position: fixed; /* Sticky header */
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.95); /* Slight transparency */
+  z-index: 100;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+}
+
+.logo {
+  font-family: var(--header-font);
+  font-size: 24px;
+  color: var(--primary-blue);
+  text-decoration: none;
+}
+
+.logo-bold {
+  font-weight: 700;
+}
+.logo-light {
+  font-weight: 400;
+}
+
+.nav-links ul {
+  list-style: none;
+  display: flex;
+  gap: 30px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #555;
+  font-weight: 600;
+  font-size: 15px;
+  transition: color 0.3s ease;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--primary-blue);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.lang-toggle {
+  font-size: 14px;
+  color: #555;
+}
+
+.lang-toggle a {
+  text-decoration: none;
+  color: #555;
+  transition: color 0.3s ease;
+}
+
+.lang-toggle a:hover {
+  color: var(--primary-blue);
+}
+
+.btn-request {
+  font-size: 14px;
+  padding: 10px 20px;
+}
+
+/* --- Buttons --- */
+.btn {
+  display: inline-block;
+  padding: 12px 24px;
+  font-weight: 600;
+  border-radius: 5px;
+  text-decoration: none;
+  transition:
+    background-color 0.3s ease,
+    transform 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background-color: var(--primary-blue);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-blue-dark);
+}
+
+.btn-secondary {
+  background-color: var(--secondary-green);
+  color: var(--white);
+}
+
+.btn-secondary:hover {
+  background-color: var(--secondary-green-dark);
+}
+
+.btn-large {
+  padding: 15px 30px;
+  font-size: 18px;
+  border-radius: 8px;
+}
+
+/* --- Hero Content Area --- */
+.hero-content {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 80px; /* Offset for sticky header */
+}
+
+.hero-title {
+  font-family: var(--header-font);
+  font-size: 48px;
+  font-weight: 700;
+  max-width: 900px;
+  margin: 0 auto 20px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.hero-subtitle {
+  font-size: 20px;
+  max-width: 800px;
+  margin: 0 auto 40px;
+  opacity: 0.95;
+}
+
+.cta-buttons {
+  margin-top: 30px;
+}
+
+/* --- Trust Bar (Scrolling Logos) --- */
+.trust-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: var(--white);
+  color: var(--text-color);
+  padding: 20px 0;
+  border-top: 1px solid #eee;
+}
+
+.trust-text {
+  font-size: 14px;
+  color: #777;
+  margin-bottom: 15px;
+}
+
+.logo-scroll-container {
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.logo-scroll {
+  display: flex;
+  width: 200%; /* Enough width to loop twice */
+  animation: scrollLogos 25s linear infinite;
+  gap: 60px; /* Space between logos */
+  align-items: center;
+}
+
+.logo-scroll span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #aaa;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 18px;
+  letter-spacing: 1px;
+  /* When adding images, use style like this:
+    width: 150px;
+    height: 60px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    */
+}
+
+@keyframes scrollLogos {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* --- Mobile Responsiveness --- */
+@media (max-width: 992px) {
+  .hero-title {
+    font-size: 38px;
+  }
+  .hero-subtitle {
+    font-size: 18px;
+  }
+  .nav-links {
+    display: none;
+  } /* Hide full nav on small tablets */
+}
+
+@media (max-width: 768px) {
+  .header-content {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .header-actions {
+    margin-top: 10px;
+  }
+  .btn-request {
+    width: 100%;
+    text-align: center;
+  }
+
+  .hero-title {
+    font-size: 30px;
+  }
+  .hero-subtitle {
+    font-size: 16px;
+  }
+  .btn-large {
+    font-size: 16px;
+    padding: 12px 24px;
+  }
+}

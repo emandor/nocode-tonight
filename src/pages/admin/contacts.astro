@@ -1,0 +1,554 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const apiBase = import.meta.env.PUBLIC_API_BASE ?? "http://127.0.0.1:8080";
+---
+
+<BaseLayout title="Admin Dashboard | Sinergi Air Mandiri" canonical="/admin/contacts">
+  <section class="container-shell py-16 md:py-24" data-default-api-base={apiBase}>
+    <p class="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+      Internal Dashboard
+    </p>
+    <h1 class="mt-4 font-heading text-4xl font-bold text-slate-900 md:text-5xl">Admin Dashboard</h1>
+    <p class="mt-4 max-w-3xl text-base text-slate-600">
+      Login admin, lihat submission kontak, dan kelola konten layanan, proyek, blog, serta pengaturan situs.
+    </p>
+
+    <div class="mt-8 rounded-2xl border border-slate-200 bg-white/95 p-6 shadow-md backdrop-blur">
+      <h2 class="font-heading text-xl font-semibold text-slate-900">Login Admin</h2>
+      <form id="admin-login-form" class="mt-4 grid gap-4 md:grid-cols-2">
+        <label class="text-sm font-semibold text-slate-700">
+          API Base URL
+          <input id="admin-api-base" class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" type="url" required />
+        </label>
+        <label class="text-sm font-semibold text-slate-700">
+          Username
+          <input id="admin-username" class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" value="admin" required />
+        </label>
+        <label class="text-sm font-semibold text-slate-700 md:col-span-2">
+          Password
+          <input id="admin-password" class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" type="password" placeholder="Masukkan password admin" required />
+        </label>
+        <div class="md:col-span-2 flex flex-wrap items-center gap-3">
+          <button id="admin-login-button" type="submit" class="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark">
+            Login
+          </button>
+          <button id="admin-logout-button" type="button" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400">
+            Logout
+          </button>
+          <span id="admin-session-status" class="text-sm font-medium text-slate-500">Belum login</span>
+        </div>
+      </form>
+      <p id="admin-feedback" class="mt-4 hidden rounded-lg border px-4 py-3 text-sm font-medium" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="admin-dashboard" class="mt-8 hidden space-y-8">
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-heading text-2xl font-semibold text-slate-900">Kontak Masuk</h2>
+          <button id="contacts-refresh" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:text-primary">
+            Refresh
+          </button>
+        </div>
+        <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+          <table class="min-w-full border-collapse text-sm">
+            <thead class="bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <tr>
+                <th class="px-3 py-2">ID</th>
+                <th class="px-3 py-2">Nama</th>
+                <th class="px-3 py-2">Email</th>
+                <th class="px-3 py-2">Layanan</th>
+                <th class="px-3 py-2">Sumber Air</th>
+                <th class="px-3 py-2">Timeline</th>
+              </tr>
+            </thead>
+            <tbody id="contacts-body" class="text-slate-700">
+              <tr>
+                <td colspan="6" class="px-3 py-3 text-slate-500">Belum ada data.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-heading text-2xl font-semibold text-slate-900">Layanan</h2>
+          <button id="services-refresh" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:text-primary">
+            Refresh
+          </button>
+        </div>
+        <form id="services-form" class="mt-4 grid gap-3 md:grid-cols-2">
+          <input id="services-id" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="number" min="1" placeholder="ID (isi untuk update/delete)" />
+          <input id="services-slug" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="slug" required />
+          <input id="services-name" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="name" required />
+          <input id="services-summary" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="summary" required />
+          <textarea id="services-details" class="md:col-span-2 min-h-24 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="details" required></textarea>
+          <div class="md:col-span-2 flex flex-wrap gap-3">
+            <button type="button" data-action="create" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Create</button>
+            <button type="button" data-action="update" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white">Update</button>
+            <button type="button" data-action="delete" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white">Delete</button>
+          </div>
+        </form>
+        <pre id="services-preview" class="mt-4 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">[]</pre>
+      </article>
+
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-heading text-2xl font-semibold text-slate-900">Proyek</h2>
+          <button id="projects-refresh" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:text-primary">
+            Refresh
+          </button>
+        </div>
+        <form id="projects-form" class="mt-4 grid gap-3 md:grid-cols-2">
+          <input id="projects-id" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="number" min="1" placeholder="ID (isi untuk update/delete)" />
+          <input id="projects-slug" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="slug" required />
+          <input id="projects-name" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="name" required />
+          <input id="projects-location" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="location" required />
+          <input id="projects-capacity" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="capacity" required />
+          <input id="projects-year" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="number" min="2000" placeholder="year" required />
+          <input id="projects-category" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="category" required />
+          <input id="projects-summary" class="rounded-lg border border-slate-300 px-3 py-2 text-sm md:col-span-2" type="text" placeholder="summary" required />
+          <div class="md:col-span-2 flex flex-wrap gap-3">
+            <button type="button" data-action="create" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Create</button>
+            <button type="button" data-action="update" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white">Update</button>
+            <button type="button" data-action="delete" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white">Delete</button>
+          </div>
+        </form>
+        <pre id="projects-preview" class="mt-4 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">[]</pre>
+      </article>
+
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-heading text-2xl font-semibold text-slate-900">Blog</h2>
+          <button id="blog-refresh" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:text-primary">
+            Refresh
+          </button>
+        </div>
+        <form id="blog-form" class="mt-4 grid gap-3 md:grid-cols-2">
+          <input id="blog-id" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="number" min="1" placeholder="ID (isi untuk update/delete)" />
+          <input id="blog-slug" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="slug" required />
+          <input id="blog-title" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="title" required />
+          <input id="blog-published-at" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="published_at (RFC3339)" required />
+          <input id="blog-excerpt" class="rounded-lg border border-slate-300 px-3 py-2 text-sm md:col-span-2" type="text" placeholder="excerpt" required />
+          <textarea id="blog-content" class="md:col-span-2 min-h-24 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="content" required></textarea>
+          <div class="md:col-span-2 flex flex-wrap gap-3">
+            <button type="button" data-action="create" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Create</button>
+            <button type="button" data-action="update" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white">Update</button>
+            <button type="button" data-action="delete" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white">Delete</button>
+          </div>
+        </form>
+        <pre id="blog-preview" class="mt-4 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">[]</pre>
+      </article>
+
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-heading text-2xl font-semibold text-slate-900">Settings</h2>
+          <button id="settings-refresh" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:text-primary">
+            Refresh
+          </button>
+        </div>
+        <form id="settings-form" class="mt-4 grid gap-3 md:grid-cols-2">
+          <input id="settings-site-title" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="site_title" />
+          <input id="settings-contact-email" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="email" placeholder="contact_email" />
+          <input id="settings-contact-phone" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="contact_phone" />
+          <input id="settings-whatsapp" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="text" placeholder="whatsapp_number" />
+          <div class="md:col-span-2">
+            <button id="settings-save" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Simpan Settings</button>
+          </div>
+        </form>
+        <pre id="settings-preview" class="mt-4 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">{}</pre>
+      </article>
+
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
+        <h2 class="font-heading text-2xl font-semibold text-slate-900">Upload Asset</h2>
+        <form id="upload-form" class="mt-4 flex flex-wrap items-center gap-3">
+          <input id="upload-file" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required />
+          <button id="upload-button" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Upload</button>
+        </form>
+        <p id="upload-result" class="mt-3 text-sm text-slate-600"></p>
+      </article>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const STORAGE_KEY_TOKEN = "sam-admin-token";
+      const STORAGE_KEY_API = "sam-admin-api-base";
+
+      const section = document.querySelector("section[data-default-api-base]");
+      const loginForm = document.getElementById("admin-login-form");
+      const apiBaseInput = document.getElementById("admin-api-base");
+      const usernameInput = document.getElementById("admin-username");
+      const passwordInput = document.getElementById("admin-password");
+      const loginButton = document.getElementById("admin-login-button");
+      const logoutButton = document.getElementById("admin-logout-button");
+      const sessionStatus = document.getElementById("admin-session-status");
+      const feedback = document.getElementById("admin-feedback");
+      const dashboard = document.getElementById("admin-dashboard");
+
+      if (!section || !loginForm || !apiBaseInput || !usernameInput || !passwordInput || !loginButton || !logoutButton || !sessionStatus || !feedback || !dashboard) {
+        return;
+      }
+
+      const defaultApiBase = (section.dataset.defaultApiBase || "http://127.0.0.1:8080").replace(/\/$/, "");
+      let apiBase = (localStorage.getItem(STORAGE_KEY_API) || defaultApiBase).replace(/\/$/, "");
+      let token = (localStorage.getItem(STORAGE_KEY_TOKEN) || "").trim();
+
+      apiBaseInput.value = apiBase;
+
+      const contactsBody = document.getElementById("contacts-body");
+      const servicesPreview = document.getElementById("services-preview");
+      const projectsPreview = document.getElementById("projects-preview");
+      const blogPreview = document.getElementById("blog-preview");
+      const settingsPreview = document.getElementById("settings-preview");
+
+      const setFeedback = (message, mode) => {
+        feedback.textContent = message;
+        feedback.classList.remove("hidden", "border-red-300", "bg-red-50", "text-red-700", "border-emerald-300", "bg-emerald-50", "text-emerald-700");
+        if (mode === "error") {
+          feedback.classList.add("border-red-300", "bg-red-50", "text-red-700");
+          return;
+        }
+        feedback.classList.add("border-emerald-300", "bg-emerald-50", "text-emerald-700");
+      };
+
+      const updateSessionUI = () => {
+        const loggedIn = token.length > 0;
+        dashboard.classList.toggle("hidden", !loggedIn);
+        sessionStatus.textContent = loggedIn ? "Session aktif" : "Belum login";
+      };
+
+      const parseResponse = async (response, defaultMessage) => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const message = typeof data.message === "string" ? data.message : defaultMessage;
+          throw new Error(message);
+        }
+        return data;
+      };
+
+      const requestAdmin = async (path, options = {}, defaultMessage = "Permintaan gagal") => {
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.headers || {}),
+        };
+        const response = await fetch(`${apiBase}${path}`, { ...options, headers });
+        return parseResponse(response, defaultMessage);
+      };
+
+      const stringifyPreview = (element, value) => {
+        if (!element) {
+          return;
+        }
+        element.textContent = JSON.stringify(value, null, 2);
+      };
+
+      const loadContacts = async () => {
+        if (!contactsBody) {
+          return;
+        }
+        const data = await requestAdmin("/api/admin/contacts?limit=50", {}, "Gagal memuat kontak");
+        const contacts = Array.isArray(data.contacts) ? data.contacts : [];
+        if (contacts.length === 0) {
+          contactsBody.innerHTML = '<tr><td colspan="6" class="px-3 py-3 text-slate-500">Tidak ada data kontak.</td></tr>';
+          return;
+        }
+        contactsBody.innerHTML = contacts
+          .map(
+            (item) => `
+              <tr class="border-t border-slate-200 align-top">
+                <td class="px-3 py-2">${item.id ?? "-"}</td>
+                <td class="px-3 py-2">${item.name ?? "-"}</td>
+                <td class="px-3 py-2">${item.email ?? "-"}</td>
+                <td class="px-3 py-2">${item.service_interest ?? "-"}</td>
+                <td class="px-3 py-2">${item.water_source ?? "-"}</td>
+                <td class="px-3 py-2">${item.timeline ?? "-"}</td>
+              </tr>
+            `,
+          )
+          .join("");
+      };
+
+      const loadServices = async () => {
+        const data = await requestAdmin("/api/admin/services", {}, "Gagal memuat layanan");
+        stringifyPreview(servicesPreview, data.services || []);
+      };
+
+      const loadProjects = async () => {
+        const data = await requestAdmin("/api/admin/projects", {}, "Gagal memuat proyek");
+        stringifyPreview(projectsPreview, data.projects || []);
+      };
+
+      const loadBlog = async () => {
+        const data = await requestAdmin("/api/admin/blog", {}, "Gagal memuat blog");
+        stringifyPreview(blogPreview, data.posts || []);
+      };
+
+      const loadSettings = async () => {
+        const data = await requestAdmin("/api/admin/settings", {}, "Gagal memuat settings");
+        stringifyPreview(settingsPreview, data.settings || {});
+        const settings = data.settings || {};
+        const applyValue = (id, value) => {
+          const element = document.getElementById(id);
+          if (element) {
+            element.value = typeof value === "string" ? value : "";
+          }
+        };
+        applyValue("settings-site-title", settings.site_title);
+        applyValue("settings-contact-email", settings.contact_email);
+        applyValue("settings-contact-phone", settings.contact_phone);
+        applyValue("settings-whatsapp", settings.whatsapp_number);
+      };
+
+      const refreshAll = async () => {
+        await Promise.all([loadContacts(), loadServices(), loadProjects(), loadBlog(), loadSettings()]);
+      };
+
+      const parseId = (idText) => {
+        const parsed = Number(idText);
+        if (!Number.isInteger(parsed) || parsed <= 0) {
+          throw new Error("ID harus angka lebih dari 0.");
+        }
+        return parsed;
+      };
+
+      const attachCrudForm = (formId, path, payloadBuilder, onRefresh) => {
+        const form = document.getElementById(formId);
+        if (!form) {
+          return;
+        }
+        form.addEventListener("click", async (event) => {
+          const trigger = event.target;
+          if (!(trigger instanceof HTMLElement)) {
+            return;
+          }
+          const action = trigger.dataset.action;
+          if (!action) {
+            return;
+          }
+          event.preventDefault();
+
+          try {
+            let method = "POST";
+            let body = null;
+
+            if (action === "create") {
+              method = "POST";
+              body = payloadBuilder(false);
+            } else if (action === "update") {
+              method = "PUT";
+              body = payloadBuilder(true);
+            } else if (action === "delete") {
+              method = "DELETE";
+              const deletePayload = payloadBuilder(true);
+              body = null;
+              await requestAdmin(`${path}?id=${deletePayload.id}`, { method }, "Operasi delete gagal");
+              await onRefresh();
+              setFeedback(`Berhasil menghapus data di ${path}.`, "success");
+              return;
+            }
+
+            await requestAdmin(path, { method, body: JSON.stringify(body) }, `Operasi ${action} gagal`);
+            await onRefresh();
+            setFeedback(`Berhasil ${action} data di ${path}.`, "success");
+          } catch (error) {
+            const message = error instanceof Error ? error.message : "Operasi gagal.";
+            setFeedback(message, "error");
+          }
+        });
+      };
+
+      const servicesPayload = (requireId) => {
+        const id = document.getElementById("services-id")?.value || "";
+        const payload = {
+          id: requireId ? parseId(id) : undefined,
+          slug: document.getElementById("services-slug")?.value?.trim() || "",
+          name: document.getElementById("services-name")?.value?.trim() || "",
+          summary: document.getElementById("services-summary")?.value?.trim() || "",
+          details: document.getElementById("services-details")?.value?.trim() || "",
+        };
+        return payload;
+      };
+
+      const projectsPayload = (requireId) => {
+        const id = document.getElementById("projects-id")?.value || "";
+        const yearValue = document.getElementById("projects-year")?.value || "";
+        const year = Number(yearValue);
+        if (!Number.isInteger(year) || year <= 0) {
+          throw new Error("Year proyek harus angka valid.");
+        }
+        return {
+          id: requireId ? parseId(id) : undefined,
+          slug: document.getElementById("projects-slug")?.value?.trim() || "",
+          name: document.getElementById("projects-name")?.value?.trim() || "",
+          location: document.getElementById("projects-location")?.value?.trim() || "",
+          capacity: document.getElementById("projects-capacity")?.value?.trim() || "",
+          year,
+          category: document.getElementById("projects-category")?.value?.trim() || "",
+          summary: document.getElementById("projects-summary")?.value?.trim() || "",
+        };
+      };
+
+      const blogPayload = (requireId) => {
+        const id = document.getElementById("blog-id")?.value || "";
+        return {
+          id: requireId ? parseId(id) : undefined,
+          slug: document.getElementById("blog-slug")?.value?.trim() || "",
+          title: document.getElementById("blog-title")?.value?.trim() || "",
+          excerpt: document.getElementById("blog-excerpt")?.value?.trim() || "",
+          content: document.getElementById("blog-content")?.value?.trim() || "",
+          published_at: document.getElementById("blog-published-at")?.value?.trim() || "",
+        };
+      };
+
+      const refreshButtonMap = [
+        ["contacts-refresh", loadContacts],
+        ["services-refresh", loadServices],
+        ["projects-refresh", loadProjects],
+        ["blog-refresh", loadBlog],
+        ["settings-refresh", loadSettings],
+      ];
+
+      for (const [id, fn] of refreshButtonMap) {
+        const button = document.getElementById(id);
+        if (!button) {
+          continue;
+        }
+        button.addEventListener("click", async () => {
+          try {
+            await fn();
+            setFeedback("Data berhasil direfresh.", "success");
+          } catch (error) {
+            const message = error instanceof Error ? error.message : "Gagal refresh data.";
+            setFeedback(message, "error");
+          }
+        });
+      }
+
+      const settingsForm = document.getElementById("settings-form");
+      if (settingsForm) {
+        settingsForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          try {
+            const settings = {
+              site_title: document.getElementById("settings-site-title")?.value?.trim() || "",
+              contact_email: document.getElementById("settings-contact-email")?.value?.trim() || "",
+              contact_phone: document.getElementById("settings-contact-phone")?.value?.trim() || "",
+              whatsapp_number: document.getElementById("settings-whatsapp")?.value?.trim() || "",
+            };
+            await requestAdmin("/api/admin/settings", { method: "PUT", body: JSON.stringify({ settings }) }, "Gagal menyimpan settings");
+            await loadSettings();
+            setFeedback("Settings berhasil disimpan.", "success");
+          } catch (error) {
+            const message = error instanceof Error ? error.message : "Gagal menyimpan settings.";
+            setFeedback(message, "error");
+          }
+        });
+      }
+
+      const uploadForm = document.getElementById("upload-form");
+      const uploadFileInput = document.getElementById("upload-file");
+      const uploadResult = document.getElementById("upload-result");
+      if (uploadForm && uploadFileInput && uploadResult) {
+        uploadForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const selectedFile = uploadFileInput.files && uploadFileInput.files[0];
+          if (!selectedFile) {
+            setFeedback("Pilih file sebelum upload.", "error");
+            return;
+          }
+
+          const formData = new FormData();
+          formData.append("file", selectedFile);
+
+          try {
+            const response = await fetch(`${apiBase}/api/admin/upload`, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${token}` },
+              body: formData,
+            });
+            const data = await parseResponse(response, "Upload gagal.");
+            uploadResult.textContent = `Berhasil upload: ${data.url || "-"}`;
+            setFeedback("File berhasil diupload.", "success");
+          } catch (error) {
+            uploadResult.textContent = "";
+            const message = error instanceof Error ? error.message : "Upload gagal.";
+            setFeedback(message, "error");
+          }
+        });
+      }
+
+      attachCrudForm("services-form", "/api/admin/services", servicesPayload, loadServices);
+      attachCrudForm("projects-form", "/api/admin/projects", projectsPayload, loadProjects);
+      attachCrudForm("blog-form", "/api/admin/blog", blogPayload, loadBlog);
+
+      loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!loginForm.reportValidity()) {
+          setFeedback("Lengkapi data login terlebih dahulu.", "error");
+          return;
+        }
+
+        apiBase = (apiBaseInput.value || "").trim().replace(/\/$/, "");
+        const username = (usernameInput.value || "").trim();
+        const password = passwordInput.value || "";
+        if (!apiBase || !username || !password) {
+          setFeedback("API base, username, dan password wajib diisi.", "error");
+          return;
+        }
+
+        loginButton.disabled = true;
+        const defaultText = loginButton.textContent || "Login";
+        loginButton.textContent = "Memproses...";
+
+        try {
+          const response = await fetch(`${apiBase}/api/admin/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+          const data = await parseResponse(response, "Login gagal.");
+          token = typeof data.token === "string" ? data.token.trim() : "";
+          if (!token) {
+            throw new Error("Token login tidak ditemukan.");
+          }
+
+          localStorage.setItem(STORAGE_KEY_API, apiBase);
+          localStorage.setItem(STORAGE_KEY_TOKEN, token);
+          updateSessionUI();
+          await refreshAll();
+          setFeedback("Login berhasil. Dashboard siap digunakan.", "success");
+          passwordInput.value = "";
+        } catch (error) {
+          token = "";
+          updateSessionUI();
+          const message = error instanceof Error ? error.message : "Login gagal.";
+          setFeedback(message, "error");
+        } finally {
+          loginButton.disabled = false;
+          loginButton.textContent = defaultText;
+        }
+      });
+
+      logoutButton.addEventListener("click", () => {
+        token = "";
+        localStorage.removeItem(STORAGE_KEY_TOKEN);
+        updateSessionUI();
+        setFeedback("Session admin dihapus.", "success");
+      });
+
+      updateSessionUI();
+      if (token) {
+        refreshAll().catch((error) => {
+          token = "";
+          localStorage.removeItem(STORAGE_KEY_TOKEN);
+          updateSessionUI();
+          const message = error instanceof Error ? error.message : "Gagal memuat dashboard.";
+          setFeedback(message, "error");
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

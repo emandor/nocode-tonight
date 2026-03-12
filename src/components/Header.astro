@@ -1,0 +1,81 @@
+---
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { href: "/", label: "Beranda" },
+  { href: "/tentang-kami", label: "Tentang Kami" },
+  { href: "/layanan", label: "Solusi & Layanan" },
+  { href: "/produk", label: "Produk" },
+  { href: "/proyek", label: "Proyek" },
+  { href: "/klien", label: "Klien" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/kontak", label: "Kontak" },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
+  <div class="container-shell flex min-h-20 items-center justify-between gap-4">
+    <a href="/" class="inline-flex items-center gap-2 font-heading text-2xl text-primary">
+      <span class="h-2.5 w-2.5 rounded-full bg-secondary shadow-[0_0_0_4px_rgba(40,167,69,0.2)]"></span>
+      <span class="font-bold">Sinergi</span><span class="font-normal">Air</span>
+    </a>
+
+    <nav class="hidden items-center gap-8 lg:flex" aria-label="Navigasi utama">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              "rounded-full px-3 py-2 text-sm font-semibold transition",
+              currentPath === item.href || (item.href !== "/" && currentPath.startsWith(item.href))
+                ? "bg-primary/10 text-primary"
+                : "text-slate-600 hover:bg-slate-100 hover:text-primary",
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="hidden items-center gap-4 lg:flex">
+      <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">ID | <a href="#" class="hover:text-primary">EN</a></span>
+      <a
+        href="/kontak"
+        class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark hover:shadow-md"
+      >
+        Minta Penawaran
+      </a>
+    </div>
+
+    <details class="group lg:hidden">
+      <summary class="list-none rounded-lg border border-slate-300/80 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm">
+        Menu
+      </summary>
+      <div class="absolute right-5 top-16 w-72 rounded-xl border border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur">
+        <nav class="flex flex-col gap-3" aria-label="Navigasi mobile">
+          {
+            navItems.map((item) => (
+              <a
+                href={item.href}
+                class:list={[
+                  "rounded-lg px-3 py-2 text-sm font-semibold",
+                  currentPath === item.href || (item.href !== "/" && currentPath.startsWith(item.href))
+                    ? "bg-primary/10 text-primary"
+                    : "text-slate-700 hover:bg-slate-100 hover:text-primary",
+                ]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="mt-4 border-t border-slate-200 pt-4">
+          <a href="/kontak" class="block rounded-lg bg-primary px-4 py-2 text-center text-sm font-semibold text-white shadow-sm">
+            Minta Penawaran
+          </a>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>

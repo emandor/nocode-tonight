@@ -1,0 +1,114 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const apiBase = import.meta.env.PUBLIC_API_BASE ?? "http://127.0.0.1:8080";
+
+export async function getStaticPaths() {
+  const fallbackSlugs = [
+    "memahami-tds-untuk-industri",
+    "checklist-komisioning-ro",
+    "strategi-higienitas-depot-air",
+  ];
+
+  const configuredBase = import.meta.env.PUBLIC_API_BASE ?? "http://127.0.0.1:8080";
+  const response = await fetch(`${configuredBase.replace(/\/$/, "")}/api/blog`).catch(() => null);
+  if (response?.ok) {
+    const data = await response.json();
+    const slugs = Array.isArray(data.posts)
+      ? data.posts.map((post: { slug?: string }) => post?.slug).filter((slug: unknown): slug is string => typeof slug === "string" && slug.trim() !== "")
+      : [];
+    if (slugs.length > 0) {
+      return slugs.map((slug) => ({ params: { slug } }));
+    }
+  }
+
+  return fallbackSlugs.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug ?? "";
+---
+
+<BaseLayout title="Artikel | Sinergi Air Mandiri">
+  <section class="container-shell py-16 md:py-24" data-api-base={apiBase} data-slug={slug}>
+    <a href="/blog" class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-dark">
+      <span aria-hidden="true">←</span>
+      Kembali ke daftar artikel
+    </a>
+
+    <div id="blog-feedback" class="mt-6 hidden rounded-xl border px-4 py-3 text-sm font-medium" role="status" aria-live="polite"></div>
+
+    <article class="mt-8 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+      <p id="blog-date" class="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Memuat...</p>
+      <h1 id="blog-title" class="mt-3 font-heading text-3xl font-bold text-slate-900">Memuat artikel...</h1>
+      <p id="blog-excerpt" class="mt-4 text-base text-slate-600"></p>
+      <div id="blog-content" class="prose mt-6 max-w-none text-slate-700"></div>
+    </article>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const section = document.querySelector("section[data-api-base][data-slug]");
+      const feedback = document.getElementById("blog-feedback");
+      const dateEl = document.getElementById("blog-date");
+      const titleEl = document.getElementById("blog-title");
+      const excerptEl = document.getElementById("blog-excerpt");
+      const contentEl = document.getElementById("blog-content");
+
+      if (!section || !feedback || !dateEl || !titleEl || !excerptEl || !contentEl) {
+        return;
+      }
+
+      const apiBase = (section.dataset.apiBase || "http://127.0.0.1:8080").replace(/\/$/, "");
+      const slug = (section.dataset.slug || "").trim();
+
+      const setFeedback = (message, mode) => {
+        feedback.textContent = message;
+        feedback.classList.remove("hidden", "border-red-300", "bg-red-50", "text-red-700", "border-emerald-300", "bg-emerald-50", "text-emerald-700");
+        if (mode === "error") {
+          feedback.classList.add("border-red-300", "bg-red-50", "text-red-700");
+          return;
+        }
+        feedback.classList.add("border-emerald-300", "bg-emerald-50", "text-emerald-700");
+      };
+
+      const formatDate = (value) => {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) {
+          return "-";
+        }
+        return new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(date);
+      };
+
+      const renderPost = (post) => {
+        dateEl.textContent = formatDate(post.published_at);
+        titleEl.textContent = post.title ?? "-";
+        excerptEl.textContent = post.excerpt ?? "";
+        contentEl.innerHTML = `<p>${(post.content ?? "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`;
+      };
+
+      const load = async () => {
+        try {
+          const response = await fetch(`${apiBase}/api/blog/${encodeURIComponent(slug)}`);
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            const message = typeof data.message === "string" ? data.message : "Gagal memuat artikel.";
+            throw new Error(message);
+          }
+
+          renderPost(data.post ?? {});
+          setFeedback("Artikel berhasil dimuat.", "success");
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Terjadi kesalahan saat memuat artikel.";
+          setFeedback(message, "error");
+          dateEl.textContent = "-";
+          titleEl.textContent = "Artikel tidak ditemukan";
+          excerptEl.textContent = "";
+          contentEl.innerHTML = "";
+        }
+      };
+
+      load();
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,96 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const apiBase = import.meta.env.PUBLIC_API_BASE ?? "http://127.0.0.1:8080";
+
+const capabilities = [
+  "Studi kelayakan proses dan kebutuhan utilitas produksi",
+  "Perancangan line setup untuk efisiensi throughput",
+  "Pendampingan quality assurance dan traceability",
+  "Persiapan dokumentasi menuju compliance dan sertifikasi",
+];
+---
+
+<BaseLayout title="AMDK | Sinergi Air Mandiri">
+  <section class="container-shell py-16 md:py-24" data-api-base={apiBase}>
+    <a href="/layanan" class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-dark">
+      <span aria-hidden="true">←</span>
+      Kembali ke daftar layanan
+    </a>
+    <p class="mt-6 inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+      AMDK
+    </p>
+    <h1 id="service-title" class="mt-4 font-heading text-4xl font-bold text-slate-900 md:text-5xl">AMDK</h1>
+    <p id="service-summary" class="mt-4 max-w-3xl text-base text-slate-600">Rancangan lini produksi air minum dalam kemasan dan dukungan kesiapan sertifikasi.</p>
+
+    <div id="service-feedback" class="mt-8 hidden rounded-xl border px-4 py-3 text-sm font-medium" role="status" aria-live="polite"></div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <article class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+        <h2 class="font-heading text-2xl font-semibold text-slate-900">Ruang Lingkup</h2>
+        <p id="service-details" class="mt-4 text-sm leading-relaxed text-slate-600">
+          Solusi end-to-end untuk kesiapan pabrik AMDK, mencakup aspek proses, mutu, operasional, dan dokumentasi pendukung.
+        </p>
+      </article>
+      <aside class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+        <h2 class="font-heading text-xl font-semibold text-slate-900">Kapabilitas Utama</h2>
+        <ul class="mt-4 space-y-3 text-sm text-slate-600">
+          {capabilities.map((item) => <li class="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">{item}</li>)}
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const section = document.querySelector("section[data-api-base]");
+      const feedback = document.getElementById("service-feedback");
+      const title = document.getElementById("service-title");
+      const summary = document.getElementById("service-summary");
+      const details = document.getElementById("service-details");
+
+      if (!section || !feedback || !title || !summary || !details) {
+        return;
+      }
+
+      const apiBase = (section.dataset.apiBase || "http://127.0.0.1:8080").replace(/\/$/, "");
+
+      const setFeedback = (message, mode) => {
+        feedback.textContent = message;
+        feedback.classList.remove("hidden", "border-red-300", "bg-red-50", "text-red-700", "border-emerald-300", "bg-emerald-50", "text-emerald-700");
+        if (mode === "error") {
+          feedback.classList.add("border-red-300", "bg-red-50", "text-red-700");
+          return;
+        }
+        feedback.classList.add("border-emerald-300", "bg-emerald-50", "text-emerald-700");
+      };
+
+      const loadService = async () => {
+        try {
+          const response = await fetch(`${apiBase}/api/services`);
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            const message = typeof data.message === "string" ? data.message : "Gagal memuat data layanan.";
+            throw new Error(message);
+          }
+
+          const services = Array.isArray(data.services) ? data.services : [];
+          const service = services.find((item) => item?.slug === "amdk");
+          if (!service) {
+            throw new Error("Data layanan AMDK belum tersedia.");
+          }
+
+          title.textContent = service.name ?? "AMDK";
+          summary.textContent = service.summary ?? "";
+          details.textContent = service.details ?? "";
+          setFeedback("Konten layanan berhasil diperbarui dari backend.", "success");
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Terjadi kesalahan saat memuat layanan.";
+          setFeedback(message, "error");
+        }
+      };
+
+      loadService();
+    })();
+  </script>
+</BaseLayout>

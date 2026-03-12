@@ -1,0 +1,227 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const apiBase = import.meta.env.PUBLIC_API_BASE ?? "http://127.0.0.1:8080";
+---
+
+<BaseLayout title="Kontak | Sinergi Air Mandiri">
+  <section class="container-shell py-16 md:py-24">
+    <p class="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+      Kontak Tim Engineering
+    </p>
+    <h1 class="mt-4 font-heading text-4xl font-bold text-slate-900 md:text-5xl">Kontak & Konsultasi</h1>
+    <p class="mt-4 max-w-3xl text-base text-slate-600">
+      Sampaikan kebutuhan Anda melalui form berikut. Tim kami akan menindaklanjuti dengan rekomendasi awal dan langkah implementasi.
+    </p>
+
+    <div class="mt-10 grid gap-8 lg:grid-cols-[1.2fr,0.8fr]">
+      <form
+        id="contact-form"
+        data-api-base={apiBase}
+        class="space-y-8 rounded-2xl border border-slate-200 bg-white/95 p-6 shadow-md backdrop-blur"
+        method="post"
+        action="#"
+        novalidate
+      >
+        <section>
+          <h2 class="font-heading text-2xl text-slate-900">Form Kontak</h2>
+          <div class="mt-5 grid gap-4 md:grid-cols-2">
+            <label class="block text-sm font-semibold text-slate-700">
+              Nama Lengkap
+              <input class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" name="name" type="text" required />
+            </label>
+
+            <label class="block text-sm font-semibold text-slate-700">
+              Email
+              <input class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" name="email" type="email" required />
+            </label>
+
+            <label class="block text-sm font-semibold text-slate-700">
+              Nomor WhatsApp
+              <input class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" name="phone" type="tel" required />
+            </label>
+
+            <label class="block text-sm font-semibold text-slate-700">
+              Perusahaan
+              <input class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" name="company" type="text" />
+            </label>
+
+            <label class="block text-sm font-semibold text-slate-700 md:col-span-2">
+              Minat Layanan
+              <select class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" name="service_interest" required>
+                <option value="">Pilih layanan</option>
+                <option value="water-treatment">Water Treatment</option>
+                <option value="depot-air">Depot Air</option>
+                <option value="amdk">AMDK</option>
+                <option value="kombinasi">Kombinasi Layanan</option>
+              </select>
+            </label>
+
+            <label class="block text-sm font-semibold text-slate-700 md:col-span-2">
+              Pesan
+              <textarea class="mt-2 min-h-32 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" name="message" required></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-slate-200 bg-slate-50/90 p-5">
+          <h2 class="font-heading text-xl text-slate-900">Needs Assessment (Questionnaire)</h2>
+          <p class="mt-2 text-sm text-slate-600">Bantu kami memahami kebutuhan agar solusi awal lebih akurat.</p>
+
+          <div class="mt-5 grid gap-4 md:grid-cols-2">
+            <label class="block text-sm font-semibold text-slate-700">
+              Jenis Penggunaan Air
+              <select class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" name="usage_type">
+                <option value="">Pilih</option>
+                <option value="industri">Industri</option>
+                <option value="komersial">Komersial</option>
+                <option value="domestik">Domestik</option>
+              </select>
+            </label>
+
+            <label class="block text-sm font-semibold text-slate-700">
+              Perkiraan Kapasitas
+              <input class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" name="capacity" placeholder="Contoh: 100 m3/hari" type="text" />
+            </label>
+
+            <label class="block text-sm font-semibold text-slate-700">
+              Sumber Air
+              <select class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" name="water_source">
+                <option value="">Pilih</option>
+                <option value="sumur">Sumur</option>
+                <option value="pdm">PDAM</option>
+                <option value="air-permukaan">Air Permukaan</option>
+                <option value="lainnya">Lainnya</option>
+              </select>
+            </label>
+
+            <label class="block text-sm font-semibold text-slate-700">
+              Target Waktu Implementasi
+              <select class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" name="timeline">
+                <option value="">Pilih</option>
+                <option value="segera">0-1 bulan</option>
+                <option value="menengah">1-3 bulan</option>
+                <option value="jangka-panjang">>3 bulan</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            id="contact-submit"
+            class="rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark hover:shadow-md"
+            type="submit"
+          >
+            Kirim Permintaan
+          </button>
+
+          <a
+            href="https://wa.me/6281234567890?text=Halo%20Sinergi%20Air%20Mandiri,%20saya%20ingin%20konsultasi%20terkait%20layanan%20air."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-lg bg-secondary px-6 py-3 text-sm font-semibold text-white transition hover:bg-secondary-dark hover:shadow-md"
+          >
+            Chat via WhatsApp
+          </a>
+        </div>
+
+        <p id="contact-feedback" class="hidden rounded-lg border px-4 py-3 text-sm font-medium" role="status" aria-live="polite"></p>
+      </form>
+
+      <aside class="space-y-6">
+        <div class="rounded-2xl border border-slate-200 bg-white/95 p-6 shadow-md backdrop-blur">
+          <h2 class="font-heading text-2xl text-slate-900">Informasi Kantor</h2>
+          <ul class="mt-4 space-y-2 text-sm text-slate-600">
+            <li>Sinergi Air Mandiri</li>
+            <li>Jakarta, Indonesia</li>
+            <li>
+              Telepon:
+              <a href="tel:+6281234567890" class="font-semibold text-primary"> +62 812 3456 7890</a>
+            </li>
+            <li>
+              Email:
+              <a href="mailto:info@sinergiairmandiri.co.id" class="font-semibold text-primary"> info@sinergiairmandiri.co.id</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md">
+          <iframe
+            title="Lokasi Kantor Sinergi Air Mandiri"
+            src="https://maps.google.com/maps?q=jakarta%20indonesia&t=&z=12&ie=UTF8&iwloc=&output=embed"
+            class="h-72 w-full border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const form = document.getElementById("contact-form");
+      const submitButton = document.getElementById("contact-submit");
+      const feedback = document.getElementById("contact-feedback");
+
+      if (!form || !submitButton || !feedback) {
+        return;
+      }
+
+      const buttonDefaultText = submitButton.textContent || "Kirim Permintaan";
+      const apiBase = form.dataset.apiBase || "http://127.0.0.1:8080";
+
+      const setFeedback = (message, mode) => {
+        feedback.textContent = message;
+        feedback.classList.remove("hidden", "border-red-300", "bg-red-50", "text-red-700", "border-emerald-300", "bg-emerald-50", "text-emerald-700");
+        if (mode === "error") {
+          feedback.classList.add("border-red-300", "bg-red-50", "text-red-700");
+          return;
+        }
+        feedback.classList.add("border-emerald-300", "bg-emerald-50", "text-emerald-700");
+      };
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (!form.reportValidity()) {
+          setFeedback("Mohon lengkapi semua field wajib sebelum mengirim.", "error");
+          return;
+        }
+
+        const formData = new FormData(form);
+        const payload = Object.fromEntries(formData.entries());
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Mengirim...";
+
+        try {
+          const response = await fetch(`${apiBase}/api/contact`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const body = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            const errorMessage = typeof body.message === "string" ? body.message : "Gagal mengirim permintaan.";
+            throw new Error(errorMessage);
+          }
+
+          form.reset();
+          setFeedback("Permintaan Anda berhasil dikirim. Tim kami akan segera menghubungi Anda.", "success");
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Terjadi kesalahan saat mengirim data.";
+          setFeedback(message, "error");
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = buttonDefaultText;
+        }
+      });
+    })();
+  </script>
+</BaseLayout>
